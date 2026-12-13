@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
+import { structureNewlines, assertSameProse, assertBalanced } from './lib/structure-newlines.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -27,6 +28,16 @@ function bodyFromScript(file, slug) {
 }
 
 const payload = (f) => JSON.parse(readFileSync(join(__dirname, 'payloads', f), 'utf8'));
+
+/* Authored newlines inside a <p> collapse under `white-space: normal`, merging
+   paragraphs the author kept apart. Turn them into real structure on the way
+   in, and prove the rewrite moved no prose. A body that has none is untouched. */
+function bodyHtml(raw, slug) {
+  const out = structureNewlines(raw);
+  assertSameProse(raw, out, slug);
+  assertBalanced(out, slug);
+  return out;
+}
 
 // ---- Newly scraped X articles (essays) -> content_type 'article' ----
 const scraped = [
@@ -146,7 +157,7 @@ function buildRows() {
     const p = payload(a.file);
     rows.push({
       title: a.title, slug: a.slug, excerpt: a.excerpt || unsentinel(p.excerpt),
-      body_html: unsentinel(p.body), cover_image: p.cover || null,
+      body_html: bodyHtml(unsentinel(p.body), a.slug), cover_image: p.cover || null,
       author_name: a.author_name, content_type: 'article', status: 'published',
       published_at: a.published_at, tags: a.tags, view_count: 0,
     });
@@ -154,7 +165,7 @@ function buildRows() {
   for (const a of prepared) {
     rows.push({
       title: a.title, slug: a.slug, excerpt: a.excerpt,
-      body_html: a.body, cover_image: a.cover_image,
+      body_html: bodyHtml(a.body, a.slug), cover_image: a.cover_image,
       author_name: a.author_name, content_type: 'article', status: 'published',
       published_at: a.published_at, tags: a.tags, view_count: 0,
     });

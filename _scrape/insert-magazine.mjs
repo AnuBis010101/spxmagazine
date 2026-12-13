@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
+import { structureNewlines, assertSameProse, assertBalanced } from './lib/structure-newlines.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -18,6 +19,16 @@ const unsentinel = (s) =>
   (s || '').split('[[AMP]]').join('&').split('[[EQ]]').join('=').split('[[Q]]').join('?');
 
 const payload = (f) => JSON.parse(readFileSync(join(__dirname, 'payloads', f), 'utf8'));
+
+/* Authored newlines inside a <p> collapse under `white-space: normal`, merging
+   paragraphs the author kept apart. Turn them into real structure on the way
+   in, and prove the rewrite moved no prose. A body that has none is untouched. */
+function bodyHtml(raw, slug) {
+  const out = structureNewlines(raw);
+  assertSameProse(raw, out, slug);
+  assertBalanced(out, slug);
+  return out;
+}
 
 // ---- @Spx6900Magazine long-form articles -> SPX Magazine section ----
 // The `spx-magazine` tag is the discriminator that routes these to
@@ -85,7 +96,7 @@ function buildRows() {
     return {
       title: a.title, slug: a.slug,
       excerpt: a.excerpt || unsentinel(p.excerpt),
-      body_html: unsentinel(p.body), cover_image: p.cover || null,
+      body_html: bodyHtml(unsentinel(p.body), a.slug), cover_image: p.cover || null,
       author_name: AUTHOR, content_type: 'article', status: 'published',
       published_at: a.published_at, tags: a.tags, view_count: 0,
     };

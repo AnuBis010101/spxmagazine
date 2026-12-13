@@ -80,6 +80,11 @@ const scraped = [
     slug: 'spx6900-does-what-cryptdont',
     author_name: 'Dexterity', published_at: '2026-06-09T21:31:46Z',
     tags: ['culture', 'belief', 'movement', 'opinion', 'aeon'] },
+  { file: 'chang-addressing-spx6900-branding-issues.json',
+    title: 'Addressing SPX6900 Branding Issues',
+    slug: 'addressing-spx6900-branding-issues',
+    author_name: 'Chang', published_at: '2026-11-13T07:22:47Z',
+    tags: ['branding', 'marketing', 'anime', 'culture', 'community', 'opinion'] },
   // @snp500to0 — "Five Hundred Issues with the S&P 500" satire series
   { file: 'snp-match-group-predators-casino.json',
     title: "Match Group Inc.: Predator's Casino",

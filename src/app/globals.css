@@ -271,6 +271,9 @@ html[data-theme="gold"] {
 
 .prose-magazine a {
   color: var(--color-gold-400);
+  /* Scraped articles can cite bare URLs 130 characters long. Without this
+     they refuse to break and push the whole page sideways on mobile. */
+  overflow-wrap: anywhere;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
@@ -332,6 +335,42 @@ html[data-theme="gold"] {
 .prose-magazine img {
   border-radius: 8px;
   margin: 1.5rem 0;
+}
+
+/* Inline video from scraped articles — matches the img treatment, and holds
+   its own height so the surrounding text does not reflow once metadata
+   loads. object-fit keeps portrait clips from being stretched. */
+/* Inline video from scraped articles. Sized to its own aspect ratio rather
+   than stretched to the column, so a portrait clip renders as a portrait
+   frame instead of a narrow strip inside wide black bars. */
+.prose-magazine video {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: min(80vh, 720px);
+  border-radius: 8px;
+  margin: 1.5rem auto;
+  background: #000;
+}
+
+/* Figures carry the image/video margin themselves so the caption stays
+   attached to its media instead of floating between two of them. */
+.prose-magazine figure {
+  margin: 1.5rem 0;
+}
+
+.prose-magazine figure > img,
+.prose-magazine figure > video {
+  margin: 0;
+}
+
+.prose-magazine figcaption {
+  margin-top: 0.625rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--color-mag-muted);
+  text-align: center;
+  text-wrap: pretty;
 }
 
 .prose-magazine hr {
